@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="A step-by-step password validator based on a deterministic finite automaton. Explore transitions, run test cases and study the model.">
+  <title>StateTrace · Password validator</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="dfa.js"></script>
+  <script defer src="diagram.js"></script>
+  <script defer src="pdf.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap bar">
+    <a class="brand" href="#simulator" aria-label="StateTrace home">
+      <svg viewBox="0 0 38 38" fill="none" aria-hidden="true"><path d="m7 25 9-15m7 1 8 14M12 29h14" stroke="currentColor" stroke-width="2.8"/><circle cx="19" cy="7.5" r="5.1"/><circle cx="7" cy="29" r="5.1"/><circle cx="31" cy="29" r="5.1"/></svg>
+      StateTrace
+    </a>
+    <nav aria-label="Main">
+      <a href="#simulator" data-page="simulator"><i data-icon="panel"></i>Simulator</a>
+      <a href="#tests" data-page="tests"><i data-icon="flask"></i>Test cases</a>
+      <a href="#theory" data-page="theory"><i data-icon="book"></i>DFA theory</a>
+    </nav>
+    <div class="bar-actions">
+      <span class="course"><i data-icon="cap"></i> BCS503</span>
+      <button class="icon-btn" id="theme" title="Switch to light mode" aria-label="Switch to light mode"><i data-icon="sun"></i></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="simulator" aria-labelledby="sim-title">
+    <div class="intro">
+      <div><h1 id="sim-title">Password validator</h1><p>Trace a password through a deterministic finite automaton, one character at a time.</p></div>
+      <div class="sim-actions">
+      <div class="examples-wrap">
+        <button class="secondary" id="examples" aria-label="Load example" aria-expanded="false" aria-controls="example-menu"><i data-icon="dice"></i><span>Load example</span><i data-icon="down"></i></button>
+        <div id="example-menu" class="popover" hidden></div>
+      </div>
+      <button class="primary" id="export"><i data-icon="download"></i>Export PDF</button>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="card validator" aria-label="Password validation">
+        <div class="card-heading">
+          <h2><i data-icon="lock"></i><label for="password">Password</label></h2>
+          <span id="verdict" class="badge" role="status"></span>
+        </div>
+        <div class="field">
+          <input id="password" type="text" value="Orbit#42" placeholder="Enter a sample password" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off" aria-describedby="privacy" data-lpignore="true" data-1p-ignore>
+          <button class="icon-btn" id="visibility" aria-label="Hide password" title="Hide password"><i data-icon="eye"></i></button>
+        </div>
+        <div class="input-meta"><span id="length"></span><button class="link" id="clear">Clear</button></div>
+        <div id="invalid" class="alert" hidden></div>
+        <div class="requirements">
+          <div class="req-title"><h3>Requirements</h3><span id="score"></span><button id="rules-toggle" aria-controls="checks" aria-label="Show requirements" aria-expanded="false" class="icon-btn"><i data-icon="down"></i></button></div>
+          <div class="meter" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+          <ul id="checks">
+            <li><span></span>At least 8 characters<code>8+</code></li>
+            <li><span></span>Uppercase letter<code>A–Z</code></li>
+            <li><span></span>Lowercase letter<code>a–z</code></li>
+            <li><span></span>Number<code>0–9</code></li>
+            <li><span></span>Special character<button id="symbols" title="View allowed special characters" aria-label="View allowed special characters">!@#…</button></li>
+          </ul>
+        </div>
+        <div id="privacy"><i data-icon="shield"></i>Processed locally in your browser</div>
+      </section>
+
+      <section class="card machine" id="machine" aria-labelledby="graph-title">
+        <div class="card-heading machine-title">
+          <h2 id="graph-title"><i data-icon="nodes"></i>DFA visualization</h2>
+          <code id="transition" hidden></code>
+          <div class="graph-actions">
+            <button id="help" class="icon-btn" aria-label="How to read the graph" title="How to read the graph"><i data-icon="info"></i></button>
+            <button id="expand" class="icon-btn" aria-label="Expand graph" title="Expand graph"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div class="canvas">
+          <div id="diagram"></div>
+          <div class="legend" aria-label="Graph key">
+            <span><b class="dot visited"></b>Visited</span><span><b class="dot current"></b>Current</span><span><b class="dot final"></b>Accepting</span><span id="trap-key" hidden><b class="dot dead"></b>Trap</span>
+          </div>
+        </div>
+        <div class="transport">
+          <button id="play" class="primary"><i data-icon="play"></i>Play</button>
+          <div class="transport-tools">
+            <button class="icon-btn" id="reset" aria-label="Reset to start" title="Reset to start"><i data-icon="reset"></i></button>
+            <button class="icon-btn" id="prev" aria-label="Previous step" title="Previous step"><i data-icon="prev"></i></button>
+            <button class="icon-btn" id="next" aria-label="Next step" title="Next step"><i data-icon="next"></i></button>
+          </div>
+          <div class="scrub"><input id="seek" aria-label="Simulation step" type="range" min="0" max="8" step="1" value="8"><span id="step"></span></div>
+          <label class="speed"><select aria-label="Playback speed" id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><i data-icon="down"></i></label>
+        </div>
+      </section>
+    </div>
+    <section class="card trace" aria-labelledby="trace-title">
+      <div class="card-heading">
+        <h2 id="trace-title"><i data-icon="list"></i>Transition trace</h2>
+        <div class="trace-nav">
+          <span class="trace-count" id="trace-count"></span>
+          <button id="earlier" class="icon-btn" aria-label="Previous trace page" title="Previous trace page" hidden><i data-icon="left"></i></button>
+          <button id="later" class="icon-btn" aria-label="Next trace page" title="Next trace page" hidden><i data-icon="right"></i></button>
+          <button id="collapse" class="icon-btn" aria-controls="trace-body" aria-expanded="true" aria-label="Collapse trace" title="Collapse trace"><i data-icon="up"></i></button>
+        </div>
+      </div>
+      <div id="trace-body" class="table-container">
+        <table>
+          <thead><tr><th>Step</th><th>Input</th><th>Character type</th><th>Transition</th><th>Result</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+    <div id="announcement" class="sr" aria-live="polite"></div>
+  </section>
+
+  <section id="tests" aria-labelledby="tests-title" hidden>
+    <div class="intro"><div><h1 id="tests-title">Test cases</h1><p>Compare the expected outcome with the result from the live DFA.</p></div>
+      <button class="primary" id="run"><i data-icon="play"></i>Run all tests</button>
+    </div>
+    <div class="card">
+      <div class="card-heading"><h2><i data-icon="flask"></i>Example inputs</h2><span class="badge" id="test-status" role="status">Ready</span></div>
+      <div class="table-container"><table class="test-table"><thead><tr><th>Input</th><th>Scenario</th><th>Expected</th><th>Actual</th><th>Test</th><th><span class="sr">Open simulation</span></th></tr></thead><tbody id="test-rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section id="theory" aria-labelledby="theory-title" hidden>
+    <div class="intro"><div><h1 id="theory-title">DFA theory</h1><p>How StateTrace recognizes the language of valid sample passwords.</p></div></div>
+    <article class="card article">
+      <h2><i data-icon="book"></i>What the machine remembers</h2>
+      <p>A deterministic finite automaton has exactly one next state for every state and input symbol. Our machine reads left to right. It remembers a length counter capped at eight and the set of character types seen so far. It never needs to look back.</p>
+      <div class="formula">State = (min(length, 8), {types seen})</div>
+      <p>For example, <code>Orbit#42</code> first reaches <code>(1, {U})</code> after <code>O</code>. At <code>#</code> the state is <code>(6, {U, L, S})</code>. The next character <code>4</code> adds the last missing type, but the length is still only seven. The final <code>2</code> takes the DFA into its accepting state.</p>
+      <h2>The five parts of the DFA</h2>
+      <dl>
+        <dt>Q · States</dt><dd><span id="state-count"></span> reachable states, including one trap state. In the graph, q₀ is the start. Subsequent labels are assigned in order of first visit for that input. Select any node to see the state it represents.</dd>
+        <dt>Σ · Alphabet</dt><dd>Input characters are classified as ASCII uppercase (U), lowercase (L), digit (D), punctuation (S), or other. Spaces and non-ASCII characters fall into “other”. <button class="link" id="theory-symbols">See all symbols</button></dd>
+        <dt>δ · Transition</dt><dd>For a valid character, increment the counter up to eight and add its type to the set. Other input goes to the trap, which loops forever. Repeating a known type after eight characters gives a self-loop.</dd>
+        <dt>q₀ · Start</dt><dd>(0, ∅) before any character is read. The empty string is rejected.</dd>
+        <dt>F · Accepting set</dt><dd>Only (8, {U, L, D, S}) accepts. The result depends on the state after the entire string has been read. A later invalid character can still cause rejection.</dd>
+      </dl>
+      <h2>Explore the transition function</h2>
+      <p>Choose any reachable state to see all five possible transitions. The simulator displays the path taken by one input through this same table.</p>
+      <div class="pick"><label for="state-picker">Current state</label><select id="state-picker"></select><i data-icon="down"></i></div>
+      <div class="table-container"><table><thead><tr><th>Class</th><th>Example</th><th>Next state</th></tr></thead><tbody id="theory-rows"></tbody></table></div>
+      <p>This is a classroom demonstration of a composition policy. An accepted sample can still be predictable. Use fictional examples only.</p>
+    </article>
+  </section>
+</main>
+<footer class="wrap"><span>BCS503 · Theory of Computation</span><span>Assignment 2</span></footer>
+<dialog id="detail" aria-labelledby="detail-title">
+  <div class="card-heading"><h2 id="detail-title"></h2><button id="close" class="icon-btn" aria-label="Close"><i data-icon="x"></i></button></div>
+  <div id="detail-content"></div>
+</dialog>
+</body>
+</html>

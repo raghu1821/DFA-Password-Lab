@@ -1,0 +1,59 @@
+StateTrace
+Password Validation System Using Finite Automata
+BCS503 • Theory of Computation • Assignment 2
+
+Run offline
+Extract the entire folder. Open dist/index.html in a modern browser.
+No install, server, account, internet connection or JFLAP is needed.
+Keep all files inside dist together. Use fictional inputs for the demo.
+Validation and PDF generation happen in your browser. No input is sent to a
+server. Files you download are saved by your browser.
+
+Export for the report
+Choose Export PDF, select the DFA diagram, transition trace or both, and
+choose Download PDF. The PDF includes the outcome of the entire run, even
+if playback is paused, a table is collapsed or another trace page is visible.
+Built-in examples show their characters unless hidden in the simulator.
+Typed inputs are masked by default. Select Show input characters only for
+fictional samples. Masked exports still show length and character types.
+The A4 PDF uses a vector graph, selectable text and repeating table headers.
+Figure and table numbering starts at 1 for each standalone export.
+
+Demo in three minutes
+1. Start with Orbit#42. Press Play. At step 7, all four types have appeared
+   but the length counter is only seven. Select q7 to inspect it.
+   Step forward once. The double circle shows the accepting state.
+2. Load orbit#42. It ends with the required length but has no uppercase letter.
+   Compare the last state and the requirements. On a phone, expand Requirements.
+3. Load Orbit#4200. The last two digits follow a self-loop. Open the trace
+   to show how both characters leave the accepting state unchanged.
+4. Load the example with a space. The trap persists even after valid characters.
+5. Open Test cases, run all 11 tests, then choose Simulate for a live example.
+   Under DFA theory select any state to show its complete transition table.
+
+Model
+At least eight visible ASCII characters, including an uppercase letter, a
+lowercase letter, a digit and a punctuation mark. Length has no upper limit
+in the DFA. Spaces and non-ASCII characters lead to the trap. This is an
+example policy for an automata exercise. A passing string can still be weak.
+
+Each state is a capped length and four presence bits. The transition table
+covers 105 reachable states and five input classes. The count consists of one
+start state, 4 states at length 1, 10 at length 2, 14 at length 3, 15 at each
+length from 4 through 8, and one trap. There is one accepting state.
+The diagram labels states in order of first visit for the current input.
+The verdict checks the entire string. The slider and step controls inspect a
+prefix of it. The full trace lists all steps, including compressed self-loops.
+
+Files
+dist/index.html    Interface and theory notes
+dist/dfa.js        Alphabet classifier, transition table, simulator and examples
+dist/diagram.js    Shared graph layout and grouping of self-loops
+dist/pdf.js        Client-side A4 PDF generation
+dist/app.js        Graph, playback, state inspector and test-case controls
+dist/style.css     Desktop and mobile layouts and both color themes
+dist/favicon.svg   Local app icon
+test.cjs           Optional automated checks. Run node test.cjs with Node.js.
+
+For report screenshots, capture the accepted example, a rejected input,
+a self-loop, the state inspector, and the completed test table.
